@@ -30,6 +30,10 @@ on:
         required: false
         default: ""
         type: string
+  # 临时启用：向 master 推送时自动跑一次 dry-run 预检（验证部署链路，不提交报备）
+  push:
+    branches:
+      - master
   # 建议在 Private 仓库中配置好 Secrets 后，再取消注释启用定时报备
   # schedule:
   #   - cron: "0 14 * * *" # UTC 14:00 = 北京时间 22:00
@@ -52,7 +56,7 @@ jobs:
       REPORT_LOCATION: ${{ inputs.location || vars.REPORT_LOCATION || '在寝' }}
       REPORT_REMARK: ${{ inputs.remark || vars.REPORT_REMARK || '' }}
       REPORT_SMART: ${{ (github.event_name == 'schedule' && vars.REPORT_SMART == 'true') || inputs.smart || false }}
-      RUN_MODE: ${{ inputs.mode || 'report' }}
+      RUN_MODE: ${{ inputs.mode || (github.event_name == 'push' && 'dry-run') || 'report' }}
 
     steps:
       - name: Validate credentials
